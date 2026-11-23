@@ -205,7 +205,8 @@
     "addOne": "Añadir a la despensa",
     "alreadyThere": "Ese ingrediente ya está en tu despensa.",
     "added": "{name} añadido a la despensa",
-    "chooseUnit": "Elige una unidad"
+    "chooseUnit": "Elige una unidad",
+    "askSuggestions": "Qué cocino con esto"
   },
   "dinners": {
     "addTitle": "Registrar una cena",
@@ -255,6 +256,20 @@
     "emptyHint": "Las preferencias llegarán en una versión próxima."
   },
   "suggestions": {
+    "title": "Qué cocino",
+    "intro": "Mira qué puedes preparar con lo que hay en la despensa.",
+    "ask": "Buscar sugerencias",
+    "asking": "Preparando sugerencias…",
+    "ready": "{count, plural, one {# sugerencia lista} other {# sugerencias listas}}",
+    "list": "Sugerencias",
+    "uses": "Usa",
+    "missing": "Te falta",
+    "prepTime": "{minutes} min",
+    "none": "No encontramos nada con lo que hay en casa.",
+    "noneHint": "Añade algo más a la despensa y vuelve a intentarlo.",
+    "emptyPantry": "Tu despensa está vacía.",
+    "emptyPantryHint": "Apunta lo que tienes en casa para pedir sugerencias.",
+    "goToPantry": "Ir a la despensa",
     "failed": "No se pudieron preparar las sugerencias. Inténtalo de nuevo."
   }
 }

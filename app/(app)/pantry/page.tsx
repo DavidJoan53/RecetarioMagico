@@ -1,4 +1,4 @@
-import {Plus} from 'lucide-react'
+import {ChefHat, Plus} from 'lucide-react'
 import Link from 'next/link'
 import {redirect} from 'next/navigation'
 import {getTranslations} from 'next-intl/server'
@@ -21,13 +21,24 @@ export default async function PantryPage() {
       <PageHeader
         title={t('nav.pantry')}
         actions={
-          <Link
-            href="/pantry/add"
-            aria-label={t('pantry.addMore')}
-            className="flex size-8 items-center justify-center rounded-lg bg-primary-strong text-white"
-          >
-            <Plus aria-hidden="true" size={16} />
-          </Link>
+          <div className="flex items-center gap-2">
+            {/* Icon-only, so each carries its own name. */}
+            <Link
+              href="/suggestions"
+              aria-label={t('pantry.askSuggestions')}
+              className="flex size-8 items-center justify-center rounded-lg border border-light text-secondary"
+            >
+              <ChefHat aria-hidden="true" size={16} />
+            </Link>
+
+            <Link
+              href="/pantry/add"
+              aria-label={t('pantry.addMore')}
+              className="flex size-8 items-center justify-center rounded-lg bg-primary-strong text-white"
+            >
+              <Plus aria-hidden="true" size={16} />
+            </Link>
+          </div>
         }
       />
 

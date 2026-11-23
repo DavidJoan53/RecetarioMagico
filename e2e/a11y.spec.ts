@@ -1,7 +1,14 @@
 import AxeBuilder from '@axe-core/playwright'
 import type {Page} from '@playwright/test'
 import {test as anon, expect} from '@playwright/test'
-import {addIngredient, removeAll, uniqueName, useInNewRecipe} from './db'
+import es from '@/messages/es.json'
+import {
+  addIngredient,
+  addToPantry,
+  removeAll,
+  uniqueName,
+  useInNewRecipe,
+} from './db'
 import {test as signedIn} from './signed-in'
 
 /** Zero violations, not a ratchet that only ever climbs. */
@@ -54,6 +61,7 @@ const GATED = [
   '/pantry',
   '/pantry/add',
   '/settings',
+  '/suggestions',
 ]
 
 for (const path of GATED) {
@@ -61,6 +69,32 @@ for (const path of GATED) {
     await scan(page, path)
   })
 }
+
+/**
+ * The list above scans /suggestions as `goto` leaves it — before anything has
+ * been asked for, so the cards themselves are never looked at. This is the
+ * same page with an answer on it.
+ */
+signedIn(
+  'the suggestions, once they arrive, have no detectable violations',
+  async ({page}) => {
+    const ingredientName = uniqueName('e2ea11ysug')
+    const ingredientId = await addIngredient(ingredientName)
+    await addToPantry(ingredientId, {quantity: 200, unit: 'g'})
+
+    try {
+      await page.goto('/suggestions')
+      await page.getByRole('button', {name: es.suggestions.ask}).click()
+      await expect(
+        page.getByRole('list', {name: es.suggestions.list}),
+      ).toBeVisible()
+
+      expect(await violations(page), '/suggestions with results').toEqual([])
+    } finally {
+      await removeAll({recipeIds: [], ingredientNames: [ingredientName]})
+    }
+  },
+)
 
 /**
  * The two routes with an id in them, which no fixed list can reach. They are

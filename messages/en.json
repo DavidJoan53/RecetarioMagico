@@ -205,7 +205,8 @@
     "addOne": "Add to the pantry",
     "alreadyThere": "That ingredient is already in your pantry.",
     "added": "{name} added to the pantry",
-    "chooseUnit": "Choose a unit"
+    "chooseUnit": "Choose a unit",
+    "askSuggestions": "What to cook with this"
   },
   "dinners": {
     "addTitle": "Log a dinner",
@@ -255,6 +256,20 @@
     "emptyHint": "Preferences are coming in a later version."
   },
   "suggestions": {
+    "title": "What to cook",
+    "intro": "See what you can make with what is in the pantry.",
+    "ask": "Find suggestions",
+    "asking": "Preparing suggestions…",
+    "ready": "{count, plural, one {# suggestion ready} other {# suggestions ready}}",
+    "list": "Suggestions",
+    "uses": "Uses",
+    "missing": "You need",
+    "prepTime": "{minutes} min",
+    "none": "Nothing came of what is in the house.",
+    "noneHint": "Add something to the pantry and try again.",
+    "emptyPantry": "Your pantry is empty.",
+    "emptyPantryHint": "Note down what you have at home to ask for suggestions.",
+    "goToPantry": "Go to the pantry",
     "failed": "The suggestions could not be prepared. Try again."
   }
 }

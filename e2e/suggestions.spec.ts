@@ -1,4 +1,5 @@
 import {test as anon, expect as baseExpect} from '@playwright/test'
+import es from '@/messages/es.json'
 import {
   addIngredient,
   addRecipe,
@@ -61,6 +62,28 @@ test('suggestions are built from the pantry and what was eaten', async ({
       ingredientNames: [ingredientName],
       dinnerNotes: [notes],
     })
+  }
+})
+
+test('the page asks for suggestions and shows them', async ({page}) => {
+  const ingredientName = uniqueName('e2esugui')
+  const ingredientId = await addIngredient(ingredientName)
+  await addToPantry(ingredientId, {quantity: 2, unit: 'unidad'})
+
+  try {
+    await page.goto('/suggestions')
+    await page.getByRole('button', {name: es.suggestions.ask}).click()
+
+    /* By role and name, so the list keeps its accessible name or this fails. */
+    const list = page.getByRole('list', {name: es.suggestions.list})
+    await expect(list).toBeVisible()
+    await expect(list.getByRole('heading')).not.toHaveCount(0)
+
+    /* `.first()`: the stub names the dish after the pantry item and lists it
+       again under "Usa", so the name is on the card twice. */
+    await expect(list.getByText(ingredientName).first()).toBeVisible()
+  } finally {
+    await removeAll({recipeIds: [], ingredientNames: [ingredientName]})
   }
 })
 
