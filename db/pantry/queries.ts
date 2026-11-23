@@ -1,6 +1,7 @@
 import {and, asc, eq, gt} from 'drizzle-orm'
 import {db} from '@/db'
 import {ingredients, pantry} from '@/db/schema'
+import type {PantryLine} from '@/lib/suggestions'
 import {pageOf} from '@/lib/validation/page'
 
 export type PantryItem = {
@@ -49,4 +50,22 @@ export async function pantryPage({
     .limit(limit + 1)
 
   return pageOf(rows, limit, row => row.name)
+}
+
+/**
+ * The whole shelf at once, for the suggestion prompt. Not paged: the question
+ * is what can be cooked from all of it, and a page would answer it from a
+ * tenth of the house.
+ */
+export async function pantryContents(limit: number): Promise<PantryLine[]> {
+  return db
+    .select({
+      name: ingredients.name,
+      quantity: pantry.quantity,
+      unit: pantry.unit,
+    })
+    .from(pantry)
+    .innerJoin(ingredients, eq(ingredients.id, pantry.ingredientId))
+    .orderBy(asc(ingredients.name))
+    .limit(limit)
 }

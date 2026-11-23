@@ -1,4 +1,4 @@
-import {and, asc, desc, eq, inArray, lt, or} from 'drizzle-orm'
+import {and, asc, desc, eq, gte, inArray, lt, or} from 'drizzle-orm'
 import {db} from '@/db'
 import {dinnerRecipes, dinners, recipes} from '@/db/schema'
 import {
@@ -92,4 +92,20 @@ export async function dinnersPage({
     .orderBy(asc(recipes.name))
 
   return {items: attachRecipes(items, links), nextCursor}
+}
+
+/**
+ * What has been eaten since `since`, by name and once each — a recipe cooked
+ * three times is one thing not to suggest again, not three.
+ */
+export async function recipeNamesEatenSince(since: Date): Promise<string[]> {
+  const rows = await db
+    .selectDistinct({name: recipes.name})
+    .from(dinners)
+    .innerJoin(dinnerRecipes, eq(dinnerRecipes.dinnerId, dinners.id))
+    .innerJoin(recipes, eq(recipes.id, dinnerRecipes.recipeId))
+    .where(gte(dinners.eatenAt, since))
+    .orderBy(asc(recipes.name))
+
+  return rows.map(row => row.name)
 }
