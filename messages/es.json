@@ -253,5 +253,8 @@
     "title": "Ajustes",
     "empty": "Todavía no hay nada que ajustar.",
     "emptyHint": "Las preferencias llegarán en una versión próxima."
+  },
+  "suggestions": {
+    "failed": "No se pudieron preparar las sugerencias. Inténtalo de nuevo."
   }
 }

@@ -47,6 +47,17 @@ if (!process.env.CI && !swapped && testDatabase === process.env.DATABASE_URL) {
 process.env.DATABASE_URL = testDatabase
 process.env.E2E_DATABASE_SWAPPED = '1'
 
+/**
+ * The suggestions route talks to a local stand-in instead of Anthropic. Set
+ * the same way DATABASE_URL is, so the server started below inherits it —
+ * the SDK reads ANTHROPIC_BASE_URL on its own.
+ *
+ * Without this the suite would spend money on every run and assert against
+ * whatever the model felt like saying.
+ */
+const STUB_PORT = 3101
+process.env.ANTHROPIC_BASE_URL = `http://localhost:${STUB_PORT}`
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -63,16 +74,25 @@ export default defineConfig({
   reporter: 'list',
   use: {baseURL: 'http://localhost:3000', trace: 'on-first-retry'},
   projects: [{name: 'chromium', use: {...devices['Desktop Chrome']}}],
-  webServer: {
-    command: 'npm run build && npm run start',
-    url: 'http://localhost:3000',
-    /**
-     * Never reuse. A leftover server serves an older build, so the suite
-     * passes against code that is not the code under test — and the
-     * accessibility gate reports clean on violations it never saw. With this
-     * off, an occupied port is a loud error instead of a quiet wrong answer.
-     */
-    reuseExistingServer: false,
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      command: 'node e2e/anthropic-stub.mjs',
+      url: `http://localhost:${STUB_PORT}`,
+      reuseExistingServer: false,
+      timeout: 30_000,
+    },
+    {
+      command: 'npm run build && npm run start',
+      url: 'http://localhost:3000',
+      /**
+       * Never reuse. A leftover server serves an older build, so the suite
+       * passes against code that is not the code under test — and the
+       * accessibility gate reports clean on violations it never saw. With
+       * this off, an occupied port is a loud error instead of a quiet wrong
+       * answer.
+       */
+      reuseExistingServer: false,
+      timeout: 180_000,
+    },
+  ],
 })

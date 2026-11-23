@@ -253,5 +253,8 @@
     "title": "Settings",
     "empty": "Nothing to set up yet.",
     "emptyHint": "Preferences are coming in a later version."
+  },
+  "suggestions": {
+    "failed": "The suggestions could not be prepared. Try again."
   }
 }

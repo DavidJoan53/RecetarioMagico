@@ -2,12 +2,15 @@ import {neon} from '@neondatabase/serverless'
 import {inArray} from 'drizzle-orm'
 import {drizzle} from 'drizzle-orm/neon-http'
 import {
+  dinnerRecipes,
   dinners,
   ingredients,
   labelGroups,
   labels,
+  pantry,
   recipeIngredients,
   recipes,
+  type Unit,
 } from '@/db/schema'
 
 /**
@@ -80,6 +83,37 @@ export async function addLabel(
   )
   if (!label) throw new Error(`could not add ${labelName}`)
   return {groupId: group.id, labelId: label.id}
+}
+
+/**
+ * Puts an ingredient on the shelf. No cleanup of its own: pantry rows are
+ * ON DELETE CASCADE from the ingredient, so removing the name takes them.
+ */
+export async function addToPantry(
+  ingredientId: string,
+  amount?: {quantity: number; unit: Unit},
+): Promise<void> {
+  await resilient(() => db.insert(pantry).values({ingredientId, ...amount}))
+}
+
+/**
+ * A dinner that ate `recipeId`, for the "what have I had lately" read. The
+ * note is what `removeAll` deletes it by, so give it a unique one.
+ */
+export async function logDinner(
+  recipeId: string,
+  notes: string,
+  eatenAt: Date = new Date(),
+): Promise<string> {
+  const [dinner] = await resilient(() =>
+    db.insert(dinners).values({notes, eatenAt}).returning({id: dinners.id}),
+  )
+  if (!dinner) throw new Error(`could not log ${notes}`)
+
+  await resilient(() =>
+    db.insert(dinnerRecipes).values({dinnerId: dinner.id, recipeId}),
+  )
+  return dinner.id
 }
 
 /** Puts an ingredient behind the ON DELETE RESTRICT the UI has to report. */
