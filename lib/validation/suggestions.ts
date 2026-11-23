@@ -5,11 +5,16 @@ import {z} from 'zod'
  * that does not fit this shape is a failure to report, not something to cast
  * and render.
  *
- * No lengths or ranges anywhere below. Structured outputs drop those from the
- * schema before it is sent and check them in the client instead, so a `.max()`
- * would not constrain the model at all — it would only start failing the parse
- * the first day one extra item arrived. The prompt asks for the count and
- * `capSuggestions` holds it.
+ * Structured outputs do not send lengths or ranges as constraints — they are
+ * rewritten into the field's description and re-checked here once the answer
+ * arrives. So a bound still reaches the model, as prose, and is still
+ * enforced; what it cannot do is make the model obey.
+ *
+ * That is why `prepTimeMinutes` carries one and `suggestions` does not. A
+ * range the model reads and usually respects is worth having, and a wild
+ * value is worth rejecting. An array length is neither: a sixth dish is a
+ * perfectly good answer to throw away, so the count is asked for in the
+ * prompt and trimmed by `capSuggestions` rather than failing the parse.
  */
 export const suggestion = z.object({
   name: z.string().describe('The dish, as a cook would name it.'),
@@ -22,7 +27,14 @@ export const suggestion = z.object({
   missing: z
     .array(z.string())
     .describe('What has to be bought. Empty when nothing does.'),
-  prepTimeMinutes: z.number().int().describe('Whole minutes of hands-on time.'),
+  /* Bounded so the description the model reads says "1 to 600" rather than
+     the full safe-integer range, which invited a negative prep time. */
+  prepTimeMinutes: z
+    .number()
+    .int()
+    .min(1)
+    .max(600)
+    .describe('Whole minutes of hands-on time.'),
 })
 
 export const suggestionList = z.object({suggestions: z.array(suggestion)})

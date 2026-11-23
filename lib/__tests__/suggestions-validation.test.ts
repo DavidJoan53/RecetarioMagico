@@ -37,6 +37,17 @@ describe('suggestionList', () => {
     expect(parse([{...valid, prepTimeMinutes: '25'}]).success).toBe(false)
   })
 
+  /**
+   * The bound is sent to the model as prose and checked again here. Nothing
+   * takes no time, and nothing worth suggesting takes ten hours.
+   */
+  it('rejects a prep time outside a plausible range', () => {
+    expect(parse([{...valid, prepTimeMinutes: 0}]).success).toBe(false)
+    expect(parse([{...valid, prepTimeMinutes: -5}]).success).toBe(false)
+    expect(parse([{...valid, prepTimeMinutes: 10_000}]).success).toBe(false)
+    expect(parse([{...valid, prepTimeMinutes: 600}]).success).toBe(true)
+  })
+
   it('rejects names that are not strings', () => {
     expect(parse([{...valid, uses: [{name: 'Arroz'}]}]).success).toBe(false)
   })
