@@ -38,6 +38,12 @@ function bullets(lines: string[]): string {
 
 const LANGUAGE: Record<Locale, string> = {es: 'Spanish', en: 'English'}
 
+/**
+ * Nobody shops for these. Left unsaid, every dish came back needing water
+ * and salt bought, which is a shopping list nobody would write.
+ */
+const STAPLES = ['water', 'salt', 'pepper'] as const
+
 export type SuggestionsPromptInput = {
   pantry: readonly PantryLine[]
   /** Names already eaten in the window, so the model can avoid repeating. */
@@ -77,6 +83,8 @@ export function buildSuggestionsPrompt({
     `Suggest exactly ${wanted} dishes, ordered by how little is missing. ` +
       'Lean on what is in the pantry; a dish may need up to three things ' +
       'that are not, listed as missing. Never list a pantry item as missing. ' +
+      `Missing means something to buy, so assume ${STAPLES.join(', ')} are ` +
+      'already in the kitchen and never list them. ' +
       `Write every name and reason in ${LANGUAGE[locale]}, in one short ` +
       'sentence each, as a cook would say it.',
   )

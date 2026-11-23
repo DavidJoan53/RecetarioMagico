@@ -59,6 +59,13 @@ describe('buildSuggestionsPrompt', () => {
     expect(promptFor({recentlyEaten: []})).not.toContain('do not suggest')
   })
 
+  /** Without this every dish came back wanting water and salt bought. */
+  it('rules the staples out of the shopping list', () => {
+    const prompt = promptFor({})
+    expect(prompt).toContain('water, salt, pepper')
+    expect(prompt).toContain('never list them')
+  })
+
   it('asks for the output language the locale reads in', () => {
     expect(promptFor({locale: 'es'})).toContain('Spanish')
     expect(promptFor({locale: 'en'})).toContain('English')
