@@ -36,6 +36,13 @@
       "when": 1793588065589,
       "tag": "0004_recipe_ingredients_amount_required",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795457357365,
+      "tag": "0005_lowly_caretaker",
+      "breakpoints": true
     }
   ]
 }

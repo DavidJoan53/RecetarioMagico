@@ -29,12 +29,7 @@ export const unitEnum = pgEnum('unit', [
   'pizca',
 ])
 
-/** `boundary` marks a context reset; the send query reads back only to it. */
-export const messageRoleEnum = pgEnum('message_role', [
-  'user',
-  'assistant',
-  'boundary',
-])
+export const messageRoleEnum = pgEnum('message_role', ['user', 'assistant'])
 
 export const recipes = pgTable('recipes', {
   id: primaryId(),
@@ -165,12 +160,49 @@ export const pantry = pgTable('pantry', {
     .defaultNow(),
 })
 
-export const messages = pgTable('messages', {
-  id: primaryId(),
-  role: messageRoleEnum('role').notNull(),
-  content: text('content').notNull(),
-  createdAt: createdAt(),
-})
+/**
+ * One conversation with Claude.
+ *
+ * The Messages API keeps nothing between requests — every call carries the
+ * history it wants Claude to see. So a chat is not a session held somewhere
+ * else; it is the set of messages this app re-sends to continue it, and this
+ * row is what says which messages those are.
+ */
+export const chats = pgTable(
+  'chats',
+  {
+    id: primaryId(),
+    /** The opening message, trimmed. The list has to say which chat is which. */
+    title: text('title').notNull(),
+    createdAt: createdAt(),
+    /**
+     * Kept alongside rather than derived. The list reads newest-used first,
+     * and ordering by id would be creation order — so a chat picked up again
+     * after a week would stay buried where it started.
+     */
+    lastMessageAt: timestamp('last_message_at', {withTimezone: true})
+      .notNull()
+      .defaultNow(),
+  },
+  t => [
+    index('chats_last_message_idx').on(t.lastMessageAt.desc(), t.id.desc()),
+  ],
+)
+
+export const messages = pgTable(
+  'messages',
+  {
+    id: primaryId(),
+    chatId: uuid('chat_id')
+      .notNull()
+      .references(() => chats.id, {onDelete: 'cascade'}),
+    role: messageRoleEnum('role').notNull(),
+    content: text('content').notNull(),
+    createdAt: createdAt(),
+  },
+  /** Every read is one chat's messages in order, and uuid v7 is that order. */
+  t => [index('messages_chat_idx').on(t.chatId, t.id)],
+)
 
 export type Recipe = typeof recipes.$inferSelect
 export type NewRecipe = typeof recipes.$inferInsert
@@ -180,6 +212,7 @@ export type Ingredient = typeof ingredients.$inferSelect
 export type RecipeIngredient = typeof recipeIngredients.$inferSelect
 export type Dinner = typeof dinners.$inferSelect
 export type PantryEntry = typeof pantry.$inferSelect
+export type Chat = typeof chats.$inferSelect
 export type Message = typeof messages.$inferSelect
 export type Unit = (typeof unitEnum.enumValues)[number]
 export type MessageRole = (typeof messageRoleEnum.enumValues)[number]
